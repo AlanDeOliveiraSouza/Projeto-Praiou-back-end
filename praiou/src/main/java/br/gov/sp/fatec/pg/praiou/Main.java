@@ -36,22 +36,32 @@ public class Main {
         // Serviço de envio de e-mails
         EmailService emailService = new EmailService();
 
-        // Chama o diretório de armazenameno de fotos
-        String diretorioFotos = System.getProperty("user.dir") + "-midias";
+        // Chama o diretório de armazenameno de fotos dos usuários
+        String diretorioUploads = "uploads";
 
         // Garante que a pasta exista
-        File pasta = new File(diretorioFotos);
+        File pasta = new File(diretorioUploads);
         if (!pasta.exists()) {
             pasta.mkdirs();
         }
 
         // Iniciando aplicação
         Javalin app = Javalin.create(config -> {
-            // Configura o Javalin para servir os arquivos dessa pasta na URL "/fotos"
+
+            // Configura o Javalin para servir midias armazenadas no servidor
+
+            // Rota 1 "/assets" -> imagens fixas do sistema
             config.staticFiles.add(staticFiles -> {
-                staticFiles.hostedPath = "/fotos";          // Caminho na URL
-                staticFiles.directory = diretorioFotos;     // Pasta no seu HD
-                staticFiles.location = Location.EXTERNAL;   // Fora do "resources" do projeto
+                staticFiles.hostedPath = "/assets";          // Caminho na URL
+                staticFiles.directory = "/assets";           // Pasta no seu HD
+                staticFiles.location = Location.CLASSPATH;   // Dentro do "resources" do projeto
+            });
+
+            // Rota 2 "/uploads" -> imagens de upload dos usuários
+            config.staticFiles.add(staticFiles -> {
+                staticFiles.hostedPath = "/uploads";         // Caminho na URL
+                staticFiles.directory = diretorioUploads;    // Pasta no seu HD
+                staticFiles.location = Location.EXTERNAL;    // Fora do "resources" do projeto
             });
         }).start(7070);
 

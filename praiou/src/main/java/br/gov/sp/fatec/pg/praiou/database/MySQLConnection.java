@@ -179,20 +179,22 @@ public class MySQLConnection {
         // Inserção de dados na tabela CIDADE
         String insercaoCidade =
         "INSERT IGNORE INTO CIDADE (sg_cidade, nm_cidade, sg_estado, im_cidade) VALUES " +
-        "('PRG', 'Praia Grande', 'SP', '/praiou-midias/cidades/sp_praia_grande.png'), " +
-        "('SAN', 'Santos', 'SP', '/praiou-midias/cidades/sp_santos.png'), " +
-        "('SVI', 'São Vicente', 'SP', '/praiou-midias/cidades/sp_sao_vicente.png'), " +
-        "('GUA', 'Guarujá', 'SP', '/praiou-midias/cidades/sp_guaruja.png'), " +
-        "('ITA', 'Itanhaém', 'SP', '/praiou-midias/cidades/sp_itanhaem.png');";
+        "('PRG', 'Praia Grande', 'SP', '/assets/cidade/sp_praia_grande.jpg'), " +
+        "('SAN', 'Santos', 'SP', '/assets/cidade/sp_santos.jpg'), " +
+        "('SVI', 'São Vicente', 'SP', '/assets/cidade/sp_sao_vicente.png'), " +
+        "('GUA', 'Guarujá', 'SP', '/assets/cidade/sp_guaruja.png'), " +
+        "('ITA', 'Itanhaém', 'SP', '/assets/cidade/sp_itanhaem.jpg');";
 
         // Inserção de dados na tabela PRAIA
         String insercaoPraia =
         "INSERT IGNORE INTO PRAIA (id_praia, sg_cidade, nm_praia, im_praia) VALUES " +
-        "(1, 'PRG', 'Praia do Boqueirão', '/praiou-midias/praias/prg_boqueirao.png'), " +
-        "(2, 'PRG', 'Praia da Guilhermina', '/praiou-midias/praias/prg_guilhermina.png'), " +
-        "(3, 'SAN', 'Praia do Gonzaga', '/praiou-midias/praias/san_gonzaga.png'), " +
-        "(4, 'SVI', 'Praia do Gonzaguinha', '/praiou-midias/praias/svi_gonzaguinha.png'), " +
-        "(5, 'ITA', 'Praia do Suarão', '/praiou-midias/praias/ita_suarao.png');";
+        "(1, 'PRG', 'Boqueirão', '/assets/praia/prg_boqueirao.png'), " +
+        "(2, 'PRG', 'Guilhermina', '/assets/praia/prg_guilhermina.png'), " +
+        "(3, 'SAN', 'Gonzaga', '/assets/praia/san_gonzaga.png'), " +
+        "(4, 'SVI', 'Gonzaguinha', '/assets/praia/svi_gonzaguinha.png'), " +
+        "(5, 'ITA', 'Praia do Centro', '/assets/praia/ita_centro.png'), " +
+        "(6, 'ITA', 'Cibratel', '/assets/praia/ita_cibratel.png'), " +
+        "(7, 'ITA', 'Praia do Sonho', '/assets/praia/ita_praia_sonho.png');";
 
         // Inserção de dados na tabela EVENTO
         String insercaoEvento =
