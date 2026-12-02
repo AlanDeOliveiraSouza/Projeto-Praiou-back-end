@@ -5,7 +5,7 @@ praiou/target/
 praiou/uploads/*
 !praiou/uploads/avatar/
 !praiou/uploads/pictures/
-praiou/uploads/posts/
+praiou/uploads/posts/*
 !praiou/uploads/posts/.gitkeep
-praiou/uploads/profile/
+praiou/uploads/profile/*
 !praiou/uploads/profile/.gitkeep
