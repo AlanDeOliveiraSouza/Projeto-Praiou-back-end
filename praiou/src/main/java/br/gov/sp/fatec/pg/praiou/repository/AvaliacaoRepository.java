@@ -4,10 +4,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.sql.Date;
 
 import br.gov.sp.fatec.pg.praiou.database.MySQLConnection;
 import br.gov.sp.fatec.pg.praiou.model.Avaliacao;
@@ -16,7 +14,7 @@ public class AvaliacaoRepository {
 
     
     public static void registrarAvaliacao(int idAvaliador, int idAvaliado, int idEvento, boolean curtida) throws Exception {
-        String sql = "INSERT INTO avaliacao (id_usuario_avaliador, id_usuario_avaliado, id_evento, ic_like_dislike_avaliacao, dt_avaliacao) VALUES (?, ?, ?, ?, ?);";
+        String sql = "INSERT INTO avaliacao (id_usuario, id_usuario_avaliado, id_evento, ic_like_dislike_avaliacao) VALUES (?, ?, ?, ?);";
 
         try (Connection conexao = MySQLConnection.conectar(); 
              PreparedStatement pstmt = conexao.prepareStatement(sql)) {
@@ -25,7 +23,6 @@ public class AvaliacaoRepository {
             pstmt.setInt(2, idAvaliado);
             pstmt.setInt(3, idEvento);
             pstmt.setBoolean(4, curtida);
-            pstmt.setDate(5, Date.valueOf(LocalDate.now()));
 
             pstmt.executeUpdate();
             System.out.println("Avaliação salva com sucesso!");
@@ -36,7 +33,7 @@ public class AvaliacaoRepository {
 
     
     public static List<Avaliacao> buscarAvaliacoesRecebidas(int idUsuarioAvaliado) throws Exception {
-        String sql = "SELECT id_usuario_avaliador, ic_like_dislike_avaliacao, dt_avaliacao FROM avaliacao WHERE id_usuario_avaliado = ?;";
+        String sql = "SELECT id_usuario, ic_like_dislike_avaliacao FROM avaliacao WHERE id_usuario_avaliado = ?;";
         List<Avaliacao> lista = new ArrayList<>();
 
         try (Connection conexao = MySQLConnection.conectar(); 
@@ -49,8 +46,7 @@ public class AvaliacaoRepository {
                 Avaliacao a = new Avaliacao();
 
                 a.setCurtida(rs.getBoolean("ic_like_dislike_avaliacao"));
-                a.setDataAvaliacao(rs.getDate("dt_avaliacao").toLocalDate());
-                a.setIdUsuarioAvaliador(rs.getInt("id_usuario_avaliador"));
+                a.setIdUsuarioAvaliador(rs.getInt("id_usuario"));
 
                 lista.add(a);
             }

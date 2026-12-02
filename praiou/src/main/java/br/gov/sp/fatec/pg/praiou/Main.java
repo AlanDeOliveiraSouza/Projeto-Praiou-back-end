@@ -5,17 +5,21 @@ import br.gov.sp.fatec.pg.praiou.enums.TipoEvento;
 import br.gov.sp.fatec.pg.praiou.model.Amizade;
 import br.gov.sp.fatec.pg.praiou.model.Atleta;
 import br.gov.sp.fatec.pg.praiou.model.Avaliacao;
+import br.gov.sp.fatec.pg.praiou.model.Cidade;
 import br.gov.sp.fatec.pg.praiou.model.Evento;
 import br.gov.sp.fatec.pg.praiou.model.Mensagem;
 import br.gov.sp.fatec.pg.praiou.model.Postagem;
+import br.gov.sp.fatec.pg.praiou.model.Praia;
 import br.gov.sp.fatec.pg.praiou.model.Usuario;
 import br.gov.sp.fatec.pg.praiou.repository.AmizadeRepository;
 import br.gov.sp.fatec.pg.praiou.repository.AtletaRepository;
 import br.gov.sp.fatec.pg.praiou.repository.AvaliacaoRepository;
+import br.gov.sp.fatec.pg.praiou.repository.CidadeRepository;
 import br.gov.sp.fatec.pg.praiou.repository.EventoRepository;
 import br.gov.sp.fatec.pg.praiou.repository.MensagemRepository;
 import br.gov.sp.fatec.pg.praiou.repository.UsuarioRepository;
 import br.gov.sp.fatec.pg.praiou.repository.PostagemRepository;
+import br.gov.sp.fatec.pg.praiou.repository.PraiaRepository;
 import br.gov.sp.fatec.pg.praiou.service.EmailService;
 
 import io.javalin.Javalin;
@@ -86,6 +90,7 @@ public class Main {
                     System.out.println("Token inválido, faça login novamente!");
                 }
             } catch(Exception e) {
+                e.printStackTrace();
                 ctx.json(Map.of("success", false));
             }
         });
@@ -125,7 +130,7 @@ public class Main {
             // instância do Random para gerar o código
             Random random = new Random();
 
-	    Usuario usuario = ctx.bodyAsClass(Usuario.class);
+	        Usuario usuario = ctx.bodyAsClass(Usuario.class);
             String email = usuario.getEmail();
             String codigo = Integer.toString(random.nextInt(9000) + 1000); // Gera número aleatório entre 0 e 9999
             // Primeiro, o código é registrado no banco de dados, para ser confirmado mais tarde pelo usuário
@@ -149,6 +154,9 @@ public class Main {
 
         // Endpoint que recebe código de recuperação 
         app.post("/senha/recuperar/{codigo}", ctx -> {
+            // Corigir e inserir o email do usuário na verificação
+            //Usuario usuario = ctx.bodyAsClass(Usuario.class);
+            //String email = usuario.getEmail();
             String codigo = ctx.pathParam("codigo");
             try {
                 boolean resultado = UsuarioRepository.compararCodigoRecuperacao(codigo);
@@ -207,6 +215,43 @@ public class Main {
             }
         });
         
+        // --- ENDPOINTS FILTRAGEM DE EVENTOS ---
+        // Endpoint para listar todas as cidades
+        app.get("/api/cidades", ctx -> {
+            // Busca todas as cidades no banco de dados
+            try {
+                List<Cidade> cidades = CidadeRepository.pegarTodasCidades();
+                ctx.status(200).json(Map.of("cidades", cidades, "success", true));
+            } catch(Exception e) {
+                ctx.status(500).json(Map.of("success", false));
+                System.out.println("Erro ao buscar cidades no banco de dados: " + e.getMessage());
+            }
+        });
+
+        // Endpoint para listar todas as praias
+        app.get("/api/praias", ctx -> {
+            // Busca todas as praias no banco de dados
+            try {
+                List<Praia> praias = PraiaRepository.pegarTodasPraias();
+                ctx.status(200).json(Map.of("praias", praias, "success", true));
+            } catch(Exception e) {
+                ctx.status(500).json(Map.of("success", false));
+                System.out.println("Erro ao buscar praias no banco de dados: " + e.getMessage());
+            }
+        });
+
+        // Endpoint para listar praias por cidade
+        app.get("/api/praias/{siglaCidade}", ctx -> {
+            // Busca todas as praias no banco de dados por cidade
+            String sigla = ctx.pathParam("siglaCidade");
+            try {
+                List<Praia> praias = PraiaRepository.pegarPraiasPorCidade(sigla);
+                ctx.status(200).json(Map.of("praias", praias, "success", true));
+            } catch(Exception e) {
+                ctx.status(500).json(Map.of("success", false));
+                System.out.println("Erro ao buscar praias no banco de dados: " + e.getMessage());
+            }
+        });
 
         // --- ENDPOINTS DOS EVENTOS ---
 
@@ -341,7 +386,7 @@ public class Main {
         // --- ENDPOINTS DE POSTAGENS ---
 
         // Endpoint que busca todas as postagens
-        app.get("api/posts", ctx -> {
+        app.get("/api/posts", ctx -> {
             try{
                 List<Postagem> postagens = PostagemRepository.getTodasPostagens();
                 ctx.status(200).json(Map.of("postagens", postagens, "success", true));
@@ -389,7 +434,7 @@ public class Main {
 
         //Endpoint para atualizar mensagem
         //api/eventos/1/msgs?id=1
-        app.put("api/eventos/{id}/msgs", ctx -> {
+        app.put("/api/eventos/{id}/msgs", ctx -> {
             try{
                 Integer idMensagem = Integer.parseInt(ctx.queryParam("id"));
                 Mensagem msg = ctx.bodyAsClass(Mensagem.class);
@@ -407,7 +452,7 @@ public class Main {
 
         //Endpoint para deletar mensagem
         //api/eventos/1/msgs?id=1
-        app.delete("api/eventos/{id}/msgs", ctx -> {
+        app.delete("/api/eventos/{id}/msgs", ctx -> {
             try{
                 Integer idMensagem = Integer.parseInt(ctx.queryParam("id"));
                 MensagemRepository.deletarMensagem(idMensagem);
@@ -515,7 +560,7 @@ public class Main {
         // --- ENDPOINTS PERFIL ---
 
         // Endpoint que retorna os dados do perfil do usuário
-        app.get("api/perfil", ctx -> {
+        app.get("/api/perfil", ctx -> {
             String token = ctx.header("Authorization");
             try {
                 Atleta atleta = AtletaRepository.pegarPerfilPorToken(token);
@@ -525,13 +570,14 @@ public class Main {
                     ctx.status(404).json(Map.of("success", false));
                 }
             } catch(Exception e) {
+                e.printStackTrace();
                 ctx.status(500).json(Map.of("success", false));
                 System.out.println("Erro ao buscar usuário no banco de dados: " + e.getMessage());
             }
         });
 
         // Endpoint que edita a bio o usuário
-        app.put("api/perfil/editar-bio", ctx -> {
+        app.put("/api/perfil/editar-bio", ctx -> {
             String token = ctx.header("Authorization");
             try{
                 String bio = ctx.bodyAsClass(Atleta.class).getBio();
@@ -544,7 +590,7 @@ public class Main {
         });
 
         // Endpoint que edita a foto do usuario
-        app.put("api/perfil/editar-foto", ctx -> {
+        app.put("/api/perfil/editar-foto", ctx -> {
             String token = ctx.header("Authorization");
             try{
                 String foto = ctx.bodyAsClass(Atleta.class).getFotoPerfil();
@@ -557,7 +603,7 @@ public class Main {
         });
 
         // Endpoint que faz a edição da senha
-        app.put("api/perfil/editar-senha", ctx -> {
+        app.put("/api/perfil/editar-senha", ctx -> {
             String token = ctx.header("Authorization");
             String senhaAntiga = ctx.formParam("senhaAntiga");
             String novaSenha = ctx.formParam("novaSenha");
@@ -576,7 +622,7 @@ public class Main {
         // --- ENDPOINT RANKING ---
 
         // Endpoint para buscar Ranking
-        app.get("api/ranking", ctx -> {
+        app.get("/api/ranking", ctx -> {
             try {
                 List<Atleta> ranking = AtletaRepository.pegarClassificacao();
                 ctx.status(200).json(Map.of("ranking", ranking, "success", true));

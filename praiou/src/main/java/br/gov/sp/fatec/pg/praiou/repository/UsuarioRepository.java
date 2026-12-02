@@ -31,10 +31,12 @@ public class UsuarioRepository {
             pstmt.setString(3, senhaCriptografada);
 
             pstmt.executeUpdate();
+
+            System.out.println("Usuário cadastrado com sucesso!");
         } catch(SQLException e) {
+            e.printStackTrace();
             System.out.println("Erro ao cadastrar usuário: " + e.getMessage());
         }
-        System.out.println("Usuário cadastrado com sucesso!");
     }
 
     public static void deletarUsuario(Integer id) throws Exception {

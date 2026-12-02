@@ -3,6 +3,7 @@ package br.gov.sp.fatec.pg.praiou.model;
 import java.time.LocalTime;
 import java.time.LocalDate;
 
+import br.gov.sp.fatec.pg.praiou.enums.NivelHabilidade;
 import br.gov.sp.fatec.pg.praiou.enums.TipoEvento;
 
 public class Evento{
@@ -12,7 +13,9 @@ public class Evento{
     private String nome;
     private String descricao;
     private String endereco;
+    private Integer idPraia;
     private TipoEvento tipoEvento;
+    private NivelHabilidade nivelHabilidade;
     private LocalDate data;
     private LocalDate dataPublicacao;
     private LocalTime horario;
@@ -21,13 +24,15 @@ public class Evento{
     //Construtores
     public Evento(){}
     
-    public Evento(Integer idEvento, Integer idUsuario, String nome, String descricao, String endereco, TipoEvento tipoEvento, LocalDate data, LocalTime horario, Integer limiteParticipantes){
+    public Evento(Integer idEvento, Integer idUsuario, String nome, String descricao, String endereco, Integer idPraia, TipoEvento tipoEvento, NivelHabilidade nivelHabilidade, LocalDate data, LocalTime horario, Integer limiteParticipantes){
         this.id = idEvento;
         this.idUsuario = idUsuario;
         this.nome = nome;
         this.descricao = descricao;
         this.endereco = endereco;
+        this.idPraia = idPraia;
         this.tipoEvento = tipoEvento;
+        this.nivelHabilidade = nivelHabilidade;
         this.data = data;
         this.dataPublicacao = LocalDate.now();
         this.horario = horario;
@@ -65,11 +70,23 @@ public class Evento{
     public void setEndereco(String endereco) {
         this.endereco = endereco;
     }
+    public Integer getIdPraia() {
+        return idPraia;
+    }
+    public void setIdPraia(Integer idPraia) {
+        this.idPraia = idPraia;
+    }
     public TipoEvento getTipoEvento() {
         return tipoEvento;
     }
     public void setTipoEvento(TipoEvento tipoEvento) {
         this.tipoEvento = tipoEvento;
+    }
+    public NivelHabilidade getNivelHabilidade() {
+        return nivelHabilidade;
+    }
+    public void setNivelHabilidade(NivelHabilidade nivelHabilidade) {
+        this.nivelHabilidade = nivelHabilidade;
     }
     public LocalDate getData() {
         return data;

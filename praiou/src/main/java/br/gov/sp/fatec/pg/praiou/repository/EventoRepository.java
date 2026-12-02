@@ -11,14 +11,15 @@ import java.util.List;
 
 import br.gov.sp.fatec.pg.praiou.database.MySQLConnection;
 import br.gov.sp.fatec.pg.praiou.model.Evento;
+import br.gov.sp.fatec.pg.praiou.enums.NivelHabilidade;
 import br.gov.sp.fatec.pg.praiou.enums.TipoEvento;
 
 public class EventoRepository {
 
     //Cria evento
     public static void criarEvento(Evento evento) throws Exception{
-            String sql =    "INSERT INTO evento (id_usuario, nm_evento, nm_tipo_evento, ds_evento, dt_evento, hr_evento, nm_endereco_evento, qt_limite_participantes)" +
-                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?);";
+            String sql =    "INSERT INTO evento (id_usuario, nm_evento, nm_tipo_evento, nm_nivel_habilidade, id_praia, ds_evento, dt_evento, hr_evento, nm_endereco, qt_limite_participantes)" +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
 
         try (Connection conexao = MySQLConnection.conectar(); 
              PreparedStatement pstmt = conexao.prepareStatement(sql)) {
@@ -26,30 +27,33 @@ public class EventoRepository {
             pstmt.setInt(1, evento.getIdUsuario());
             pstmt.setString(2, evento.getNome());
             pstmt.setString(3, evento.getTipoEvento().toString());
+            pstmt.setString(4, evento.getNivelHabilidade().toString());
+            pstmt.setInt(5, evento.getIdPraia());
 
             if      (evento.getDescricao() != null)
-                    pstmt.setString(4, evento.getDescricao());
-            else    pstmt.setNull(4, 0);
-
-            if      (evento.getData() != null)
-                    pstmt.setString(5, evento.getData().toString());
-            else    pstmt.setNull(5, 0);
-
-            if      (evento.getHorario() != null)
-                    pstmt.setString(6, evento.getHorario().toString());
+                    pstmt.setString(6, evento.getDescricao());
             else    pstmt.setNull(6, 0);
 
-            if      (evento.getEndereco() != null)
-                    pstmt.setString(7, evento.getEndereco());
+            if      (evento.getData() != null)
+                    pstmt.setString(7, evento.getData().toString());
             else    pstmt.setNull(7, 0);
 
-            if      (evento.getLimiteParticipantes() != null)
-                    pstmt.setString(8, evento.getLimiteParticipantes().toString());
+            if      (evento.getHorario() != null)
+                    pstmt.setString(8, evento.getHorario().toString());
             else    pstmt.setNull(8, 0);
+
+            if      (evento.getEndereco() != null)
+                    pstmt.setString(9, evento.getEndereco());
+            else    pstmt.setNull(9, 0);
+
+            if      (evento.getLimiteParticipantes() != null)
+                    pstmt.setString(10, evento.getLimiteParticipantes().toString());
+            else    pstmt.setNull(10, 0);
 
             pstmt.executeUpdate();
             System.out.println("Evento criado!");
         } catch (SQLException e) {
+            e.printStackTrace();
             System.out.println("Erro ao criar evento: " + e.getMessage());
         }
     }
@@ -83,12 +87,14 @@ public class EventoRepository {
                 ev.setIdUsuario(rs.getInt("id_usuario"));
                 ev.setNome(rs.getString("nm_evento"));
                 ev.setDescricao(rs.getString("ds_evento"));
-                ev.setEndereco(rs.getString("nm_endereco_evento"));
+                ev.setEndereco(rs.getString("nm_endereco"));
+                ev.setIdPraia(rs.getInt("id_praia"));
                 ev.setData(LocalDate.parse(rs.getString("dt_evento")));
                 ev.setDataPublicacao(LocalDate.parse(rs.getString("dt_publicacao_evento")));
                 ev.setHorario(LocalTime.parse(rs.getString("hr_evento")));
                 ev.setLimiteParticipantes(rs.getInt("qt_limite_participantes"));
                 ev.setTipoEvento(TipoEvento.valueOf(rs.getString("nm_tipo_evento")));
+                ev.setNivelHabilidade(NivelHabilidade.valueOf(rs.getString("nm_nivel_habilidade")));
 
                 eventos.add(ev);
             }
@@ -114,12 +120,50 @@ public class EventoRepository {
                 ev.setIdUsuario(rs.getInt("id_usuario"));
                 ev.setNome(rs.getString("nm_evento"));
                 ev.setDescricao(rs.getString("ds_evento"));
-                ev.setEndereco(rs.getString("nm_endereco_evento"));
+                ev.setEndereco(rs.getString("nm_endereco"));
+                ev.setIdPraia(rs.getInt("id_praia"));
                 ev.setData(LocalDate.parse(rs.getString("dt_evento")));
                 ev.setDataPublicacao(LocalDate.parse(rs.getString("dt_publicacao_evento")));
                 ev.setHorario(LocalTime.parse(rs.getString("hr_evento")));
                 ev.setLimiteParticipantes(rs.getInt("qt_limite_participantes"));
+                ev.setNivelHabilidade(NivelHabilidade.valueOf(rs.getString("nm_nivel_habilidade")));
                 ev.setTipoEvento(categoria);
+
+                eventos.add(ev);
+            }
+        } catch(SQLException e) {
+            System.out.println("Erro ao buscar eventos: " + e.getMessage());
+        }
+        
+        return eventos;
+    }
+
+    public static List<Evento> pegarEventosPorPraia(Integer idPraia) throws Exception {
+        // Pega um evento do banco de dados de acordo com a praia
+        
+        String sql = "SELECT * FROM evento WHERE id_praia = ?";
+
+        List<Evento> eventos = new ArrayList<>();
+        
+        try(Connection conexao = MySQLConnection.conectar(); PreparedStatement pstmt = conexao.prepareStatement(sql);) {
+            pstmt.setInt(1, idPraia);
+
+            ResultSet rs = pstmt.executeQuery();
+            while(rs.next()) {   
+                // É declarada uma nova instância de evento      
+                Evento ev = new Evento();       
+                ev.setId(rs.getInt("id_evento"));
+                ev.setIdUsuario(rs.getInt("id_usuario"));
+                ev.setNome(rs.getString("nm_evento"));
+                ev.setDescricao(rs.getString("ds_evento"));
+                ev.setEndereco(rs.getString("nm_endereco"));
+                ev.setIdPraia(idPraia);
+                ev.setData(LocalDate.parse(rs.getString("dt_evento")));
+                ev.setDataPublicacao(LocalDate.parse(rs.getString("dt_publicacao_evento")));
+                ev.setHorario(LocalTime.parse(rs.getString("hr_evento")));
+                ev.setLimiteParticipantes(rs.getInt("qt_limite_participantes"));
+                ev.setTipoEvento(TipoEvento.valueOf(rs.getString("nm_tipo_evento")));
+                ev.setNivelHabilidade(NivelHabilidade.valueOf(rs.getString("nm_nivel_habilidade")));
 
                 eventos.add(ev);
             }
@@ -146,12 +190,14 @@ public class EventoRepository {
                 ev.setIdUsuario(rs.getInt("id_usuario"));
                 ev.setNome(rs.getString("nm_evento"));
                 ev.setDescricao(rs.getString("ds_evento"));
-                ev.setEndereco(rs.getString("nm_endereco_evento"));
+                ev.setEndereco(rs.getString("nm_endereco"));
+                ev.setIdPraia(rs.getInt("id_praia"));
                 ev.setData(LocalDate.parse(rs.getString("dt_evento")));
                 ev.setDataPublicacao(LocalDate.parse(rs.getString("dt_publicacao_evento")));
                 ev.setHorario(LocalTime.parse(rs.getString("hr_evento")));
                 ev.setLimiteParticipantes(rs.getInt("qt_limite_participantes"));
                 ev.setTipoEvento(TipoEvento.valueOf(rs.getString("nm_tipo_evento")));
+                ev.setNivelHabilidade(NivelHabilidade.valueOf(rs.getString("nm_nivel_habilidade")));
 
                 eventos.add(ev);
             }
@@ -179,12 +225,14 @@ public class EventoRepository {
                 evento.setIdUsuario(rs.getInt("id_usuario"));
                 evento.setNome(rs.getString("nm_evento"));
                 evento.setDescricao(rs.getString("ds_evento"));
-                evento.setEndereco(rs.getString("nm_endereco_evento"));
+                evento.setEndereco(rs.getString("nm_endereco"));
+                evento.setIdPraia(rs.getInt("id_praia"));
                 evento.setData(LocalDate.parse(rs.getString("dt_evento")));
                 evento.setDataPublicacao(LocalDate.parse(rs.getString("dt_publicacao_evento")));
                 evento.setHorario(LocalTime.parse(rs.getString("hr_evento")));
                 evento.setLimiteParticipantes(rs.getInt("qt_limite_participantes"));
                 evento.setTipoEvento(TipoEvento.valueOf(rs.getString("nm_tipo_evento")));
+                evento.setNivelHabilidade(NivelHabilidade.valueOf(rs.getString("nm_nivel_habilidade")));
 
             }
         } catch(SQLException e) {
@@ -226,12 +274,14 @@ public class EventoRepository {
                 ev.setIdUsuario(rs.getInt("id_usuario"));
                 ev.setNome(rs.getString("nm_evento"));
                 ev.setDescricao(rs.getString("ds_evento"));
-                ev.setEndereco(rs.getString("nm_endereco_evento"));
+                ev.setEndereco(rs.getString("nm_endereco"));
+                ev.setIdPraia(rs.getInt("id_praia"));
                 ev.setData(LocalDate.parse(rs.getString("dt_evento")));
                 ev.setDataPublicacao(LocalDate.parse(rs.getString("dt_publicacao_evento")));
                 ev.setHorario(LocalTime.parse(rs.getString("hr_evento")));
                 ev.setLimiteParticipantes(rs.getInt("qt_limite_participantes"));
                 ev.setTipoEvento(TipoEvento.valueOf(rs.getString("nm_tipo_evento")));
+                ev.setNivelHabilidade(NivelHabilidade.valueOf(rs.getString("nm_nivel_habilidade")));
 
                 eventos.add(ev);
             }
@@ -256,16 +306,18 @@ public class EventoRepository {
             while(rs.next()) {   
                 // É declarada uma nova instância de evento      
                 Evento ev = new Evento();       
-                ev.setId(rs.getInt("id_evento"));             //System.out.println(ev.getIdEvento());
+                ev.setId(rs.getInt("id_evento"));
                 ev.setIdUsuario(rs.getInt("id_usuario"));
                 ev.setNome(rs.getString("nm_evento"));
                 ev.setDescricao(rs.getString("ds_evento"));
-                ev.setEndereco(rs.getString("nm_endereco_evento"));
+                ev.setEndereco(rs.getString("nm_endereco"));
+                ev.setIdPraia(rs.getInt("id_praia"));
                 ev.setData(LocalDate.parse(rs.getString("dt_evento")));
                 ev.setDataPublicacao(LocalDate.parse(rs.getString("dt_publicacao_evento")));
                 ev.setHorario(LocalTime.parse(rs.getString("hr_evento")));
                 ev.setLimiteParticipantes(rs.getInt("qt_limite_participantes"));
                 ev.setTipoEvento(TipoEvento.valueOf(rs.getString("nm_tipo_evento")));
+                ev.setNivelHabilidade(NivelHabilidade.valueOf(rs.getString("nm_nivel_habilidade")));
 
                 eventos.add(ev);
             }

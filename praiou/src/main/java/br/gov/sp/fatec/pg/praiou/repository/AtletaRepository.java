@@ -29,7 +29,8 @@ public class AtletaRepository {
                 atleta.setId(rs.getInt("id_usuario"));
                 atleta.setNome(rs.getString("nm_usuario"));
                 atleta.setEmail(rs.getString("nm_email_usuario"));
-                atleta.setDataNascimento(LocalDate.parse(rs.getString("dt_nascimento"))); // Converte data do banco para LocalDate
+                if(rs.getString("dt_nascimento") == null) { atleta.setDataNascimento(null);}
+                else { atleta.setDataNascimento(LocalDate.parse(rs.getString("dt_nascimento"))); } // Converte data do banco para LocalDate
                 atleta.setFotoPerfil(rs.getString("im_perfil"));
                 atleta.setBio(rs.getString("ds_bio"));
                 atleta.setPontuacao(rs.getInt("vl_pontuacao"));
@@ -61,7 +62,8 @@ public class AtletaRepository {
                 atleta.setId(rs.getInt("id_usuario"));
                 atleta.setNome(rs.getString("nm_usuario"));
                 atleta.setEmail(rs.getString("nm_email_usuario"));
-                atleta.setDataNascimento(LocalDate.parse(rs.getString("dt_nascimento"))); // Converte data do banco para LocalDate
+                if(rs.getString("dt_nascimento") == null) { atleta.setDataNascimento(null);}
+                else { atleta.setDataNascimento(LocalDate.parse(rs.getString("dt_nascimento"))); } // Converte data do banco para LocalDate
                 atleta.setFotoPerfil(rs.getString("im_perfil"));
                 atleta.setBio(rs.getString("ds_bio"));
                 atleta.setPontuacao(rs.getInt("vl_pontuacao"));
@@ -89,13 +91,14 @@ public class AtletaRepository {
                 atleta.setId(rs.getInt("id_usuario"));
                 atleta.setNome(rs.getString("nm_usuario"));
                 atleta.setEmail(rs.getString("nm_email_usuario"));
-                atleta.setDataNascimento(LocalDate.parse(rs.getString("dt_nascimento"))); // Converte data do banco para LocalDate
-                atleta.setFotoPerfil(rs.getString("im_perfil"));
+                if(rs.getString("dt_nascimento") == null) { atleta.setDataNascimento(null);}
+                else { atleta.setDataNascimento(LocalDate.parse(rs.getString("dt_nascimento"))); } // Converte data do banco para LocalDate                atleta.setFotoPerfil(rs.getString("im_perfil"));
                 atleta.setBio(rs.getString("ds_bio"));
                 atleta.setPontuacao(rs.getInt("vl_pontuacao"));
                 atleta.setStatusAdministrador(false);
             }
         } catch(SQLException e) {
+            e.printStackTrace();
             System.out.println("Erro ao buscar atleta: " + e.getMessage());
         }
         
