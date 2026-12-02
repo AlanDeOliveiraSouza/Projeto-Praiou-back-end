@@ -74,6 +74,8 @@ public class MySQLConnection {
             "sg_cidade CHAR(3) NOT NULL, " +
             "nm_praia VARCHAR(50) NOT NULL, " +
             "im_praia TEXT NOT NULL, " +
+            "vl_latitude DECIMAL(9,6) NOT NULL, " +
+            "vl_longitude DECIMAL(9,6) NOT NULL, " +
             "CONSTRAINT fk_praia_cidade FOREIGN KEY (sg_cidade) REFERENCES cidade(sg_cidade)" +
         ");";
 
@@ -191,14 +193,14 @@ public class MySQLConnection {
 
         // Inserção de dados na tabela PRAIA
         String insercaoPraia =
-        "INSERT IGNORE INTO praia (id_praia, sg_cidade, nm_praia, im_praia) VALUES " +
-        "(1, 'PRG', 'Boqueirão', '/assets/praia/prg_boqueirao.jpg'), " +
-        "(2, 'PRG', 'Guilhermina', '/assets/praia/prg_guilhermina.jpg'), " +
-        "(3, 'SAN', 'Gonzaga', '/assets/praia/san_gonzaga.jpg'), " +
-        "(4, 'SVI', 'Gonzaguinha', '/assets/praia/svi_gonzaguinha.jpg'), " +
-        "(5, 'ITA', 'Praia do Centro', '/assets/praia/ita_centro.jpg'), " +
-        "(6, 'ITA', 'Cibratel', '/assets/praia/ita_cibratel.jpg'), " +
-        "(7, 'ITA', 'Praia do Sonho', '/assets/praia/ita_praia_sonho.jpg');";
+        "INSERT IGNORE INTO praia (id_praia, sg_cidade, nm_praia, im_praia, vl_latitude, vl_longitude) VALUES " +
+        "(1, 'PRG', 'Boqueirão', '/assets/praia/prg_boqueirao.jpg', -24.0136, -46.4143), " +
+        "(2, 'PRG', 'Guilhermina', '/assets/praia/prg_guilhermina.jpg', -24.0150, -46.4260), " +
+        "(3, 'SAN', 'Gonzaga', '/assets/praia/san_gonzaga.jpg', -23.9702, -46.3365), " +
+        "(4, 'SVI', 'Gonzaguinha', '/assets/praia/svi_gonzaguinha.jpg', -23.9696, -46.3807), " +
+        "(5, 'ITA', 'Praia do Centro', '/assets/praia/ita_centro.jpg', -24.1856, -46.7875), " +
+        "(6, 'ITA', 'Cibratel', '/assets/praia/ita_cibratel.jpg', -24.2253, -46.8519), " +
+        "(7, 'ITA', 'Praia do Sonho', '/assets/praia/ita_praia_sonho.jpg', -24.1956, -46.8014);";
 
         // Inserção de dados na tabela EVENTO
         String insercaoEvento =

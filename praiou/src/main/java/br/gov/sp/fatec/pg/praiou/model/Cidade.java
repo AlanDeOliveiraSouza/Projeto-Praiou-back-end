@@ -9,10 +9,11 @@ public class Cidade {
     public Cidade() {
     }
 
-    public Cidade(String sigla, String nome, String siglaEstado) {
+    public Cidade(String sigla, String nome, String siglaEstado, String imagem) {
         this.sigla = sigla;
         this.nome = nome;
         this.siglaEstado = siglaEstado;
+        this.imagem = imagem;
     }
 
     public String getSigla() {

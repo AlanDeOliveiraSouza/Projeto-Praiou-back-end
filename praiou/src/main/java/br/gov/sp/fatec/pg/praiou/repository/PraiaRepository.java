@@ -15,7 +15,7 @@ public class PraiaRepository {
     public static List<Praia> pegarTodasPraias() throws Exception {
         // Coleta todas as praias do banco de dados
 
-        String sql = "SELECT id_praia, nm_praia, sg_cidade, im_praia FROM praia";
+        String sql = "SELECT id_praia, nm_praia, sg_cidade, im_praia, vl_latitude, vl_longitude FROM praia";
 
         List<Praia> praias = new ArrayList<>();
 
@@ -32,6 +32,8 @@ public class PraiaRepository {
                 praia.setNome(rs.getString("nm_praia"));
                 praia.setSiglaCidade(rs.getString("sg_cidade"));
                 praia.setImagem(rs.getString("im_praia"));
+                praia.setLatitude(rs.getDouble("vl_latitude"));
+                praia.setLongitude(rs.getDouble("vl_longitude"));
 
                 praias.add(praia);
             }
@@ -45,7 +47,7 @@ public class PraiaRepository {
     public static List<Praia> pegarPraiasPorCidade(String siglaCidade) throws Exception {
         // Coleta todas as praias de uma cidade específica do banco de dados
 
-        String sql = "SELECT id_praia, nm_praia, sg_cidade, im_praia FROM praia WHERE sg_cidade = ?";
+        String sql = "SELECT id_praia, nm_praia, sg_cidade, im_praia, vl_latitude, vl_longitude FROM praia WHERE sg_cidade = ?";
 
         List<Praia> praias = new ArrayList<>();
 
@@ -64,6 +66,8 @@ public class PraiaRepository {
                 praia.setNome(rs.getString("nm_praia"));
                 praia.setSiglaCidade(rs.getString("sg_cidade"));
                 praia.setImagem(rs.getString("im_praia"));
+                praia.setLatitude(rs.getDouble("vl_latitude"));
+                praia.setLongitude(rs.getDouble("vl_longitude"));
 
                 praias.add(praia);
             }
@@ -94,6 +98,8 @@ public class PraiaRepository {
                 praia.setNome(rs.getString("nm_praia"));
                 praia.setSiglaCidade(rs.getString("sg_cidade"));
                 praia.setImagem(rs.getString("im_praia"));
+                praia.setLatitude(rs.getDouble("vl_latitude"));
+                praia.setLongitude(rs.getDouble("vl_longitude"));
             
             }
         } catch(SQLException e) {

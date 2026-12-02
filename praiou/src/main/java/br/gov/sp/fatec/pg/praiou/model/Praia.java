@@ -5,14 +5,19 @@ public class Praia {
     private String nome;
     private String siglaCidade;
     private String imagem;
+    private Double latitude;
+    private Double longitude;
 
     public Praia() {
     }
 
-    public Praia(Integer id, String nome, String siglaCidade) {
+    public Praia(Integer id, String nome, String siglaCidade, String imagem, Double latitude, Double longitude) {
         this.id = id;
         this.nome = nome;
         this.siglaCidade = siglaCidade;
+        this.imagem = imagem;
+        this.latitude = latitude;
+        this.longitude = longitude;
     }
 
     public Integer getId() {
@@ -45,6 +50,22 @@ public class Praia {
 
     public void setImagem(String imagem) {
         this.imagem = imagem;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
     }
 
 }
