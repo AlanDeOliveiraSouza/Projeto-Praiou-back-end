@@ -15,7 +15,7 @@ public class CidadeRepository {
     public static List<Cidade> pegarTodasCidades() throws Exception {
         // Coleta todas as cidades do banco de dados
 
-        String sql = "SELECT sg_cidade, nm_cidade, sg_estado FROM cidade";
+        String sql = "SELECT sg_cidade, nm_cidade, sg_estado, im_cidade FROM cidade";
 
         List<Cidade> cidades = new ArrayList<>();
 
@@ -31,6 +31,7 @@ public class CidadeRepository {
                 cidade.setSigla(rs.getString("sg_cidade"));
                 cidade.setNome(rs.getString("nm_cidade"));
                 cidade.setSiglaEstado(rs.getString("sg_estado"));
+                cidade.setImagem(rs.getString("im_cidade"));
 
                 cidades.add(cidade);
             }

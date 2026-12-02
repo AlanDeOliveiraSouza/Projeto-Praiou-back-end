@@ -4,6 +4,7 @@ public class Cidade {
     private String sigla;
     private String nome;
     private String siglaEstado;
+    private String imagem;
 
     public Cidade() {
     }
@@ -36,6 +37,14 @@ public class Cidade {
 
     public void setSiglaEstado(String siglaEstado) {
         this.siglaEstado = siglaEstado;
+    }
+
+    public String getImagem() {
+        return imagem;
+    }
+
+    public void setImagem(String imagem) {
+        this.imagem = imagem;
     }
 
 }

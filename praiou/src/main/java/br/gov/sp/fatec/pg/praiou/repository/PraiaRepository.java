@@ -15,7 +15,7 @@ public class PraiaRepository {
     public static List<Praia> pegarTodasPraias() throws Exception {
         // Coleta todas as praias do banco de dados
 
-        String sql = "SELECT id_praia, nm_praia, sg_cidade FROM praia";
+        String sql = "SELECT id_praia, nm_praia, sg_cidade, im_praia FROM praia";
 
         List<Praia> praias = new ArrayList<>();
 
@@ -31,6 +31,7 @@ public class PraiaRepository {
                 praia.setId(rs.getInt("id_praia"));
                 praia.setNome(rs.getString("nm_praia"));
                 praia.setSiglaCidade(rs.getString("sg_cidade"));
+                praia.setImagem(rs.getString("im_praia"));
 
                 praias.add(praia);
             }
@@ -44,7 +45,7 @@ public class PraiaRepository {
     public static List<Praia> pegarPraiasPorCidade(String siglaCidade) throws Exception {
         // Coleta todas as praias de uma cidade específica do banco de dados
 
-        String sql = "SELECT id_praia, nm_praia, sg_cidade FROM praia WHERE sg_cidade = ?";
+        String sql = "SELECT id_praia, nm_praia, sg_cidade, im_praia FROM praia WHERE sg_cidade = ?";
 
         List<Praia> praias = new ArrayList<>();
 
@@ -62,6 +63,7 @@ public class PraiaRepository {
                 praia.setId(rs.getInt("id_praia"));
                 praia.setNome(rs.getString("nm_praia"));
                 praia.setSiglaCidade(rs.getString("sg_cidade"));
+                praia.setImagem(rs.getString("im_praia"));
 
                 praias.add(praia);
             }
@@ -70,6 +72,35 @@ public class PraiaRepository {
         }
 
         return praias;
+    }
+
+    public static Praia pegarPraiaPorId(Integer id) throws Exception {
+        // Coleta uma praia de acordo com seu id no banco de dados
+
+        String sql = "SELECT nm_praia, sg_cidade, im_praia FROM praia WHERE id_praia = ?";
+
+        Praia praia = new Praia();
+
+        try(Connection conexao = MySQLConnection.conectar();
+            PreparedStatement pstmt = conexao.prepareStatement(sql);) {
+
+            pstmt.setInt(1, id);
+
+            ResultSet rs = pstmt.executeQuery();
+
+            if(rs.next()) {
+
+                praia.setId(id);
+                praia.setNome(rs.getString("nm_praia"));
+                praia.setSiglaCidade(rs.getString("sg_cidade"));
+                praia.setImagem(rs.getString("im_praia"));
+            
+            }
+        } catch(SQLException e) {
+            System.out.println("Erro ao buscar praias por cidade: " + e.getMessage());
+        }
+
+        return praia;
     }
 
 }

@@ -38,8 +38,8 @@ public class PostagemRepository {
         }
     }
 
-    public static List<Postagem> getTodasPostagens() throws Exception {
-        // Coleta todos os usuários do banco de dados
+    public static List<Postagem> pegarTodasPostagens() throws Exception {
+        // Coleta todos as postagens do banco de dados
         String sql = "SELECT * FROM postagem";
 
         DateTimeFormatter formatador = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -67,5 +67,35 @@ public class PostagemRepository {
         return postagens;
     }
 
+    public static List<Postagem> pegarPostagensPorToken(String token) throws Exception {
+        // Coleta todas as postagens do usuário logado
+        String sql = "SELECT * FROM postagem WHERE cd_token = ?";
+
+        DateTimeFormatter formatador = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        List<Postagem> postagens = new ArrayList<>();
+
+        try(Connection conexao = MySQLConnection.conectar(); PreparedStatement pstmt = conexao.prepareStatement(sql);) {
+            pstmt.setString(1, token);
+            
+            ResultSet rs = pstmt.executeQuery();
+
+            while(rs.next()) {
+                Postagem post = new Postagem();
+                post.setId(rs.getInt("id_postagem"));
+                post.setIdUsuario(rs.getInt("id_usuario"));
+                post.setTexto(rs.getString("ds_postagem"));
+                post.setData(Timestamp.valueOf(LocalDateTime.parse(rs.getString("dt_postagem"), formatador)));
+                if(rs.getString("im_postagem") != null) {
+                    post.setImagem(rs.getString("im_postagem"));
+                }
+
+                postagens.add(post);
+            }
+        } catch (SQLException e) {
+            System.out.println("Erro ao buscar postagens: " + e.getMessage());
+        }
+        return postagens;
+    }
 
 }

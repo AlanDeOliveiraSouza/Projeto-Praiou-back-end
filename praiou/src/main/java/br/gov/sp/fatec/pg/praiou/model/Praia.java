@@ -4,6 +4,7 @@ public class Praia {
     private Integer id;
     private String nome;
     private String siglaCidade;
+    private String imagem;
 
     public Praia() {
     }
@@ -36,6 +37,14 @@ public class Praia {
 
     public void setSiglaCidade(String siglaCidade) {
         this.siglaCidade = siglaCidade;
+    }
+
+    public String getImagem() {
+        return imagem;
+    }
+
+    public void setImagem(String imagem) {
+        this.imagem = imagem;
     }
 
 }

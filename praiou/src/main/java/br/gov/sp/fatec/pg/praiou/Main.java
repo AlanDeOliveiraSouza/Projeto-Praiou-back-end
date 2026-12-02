@@ -258,6 +258,19 @@ public class Main {
             }
         });
 
+        // Endpoint para coletar praia por id
+        app.get("/api/praias/{id}", ctx -> {
+            // Busca a praia no banco de dados por id
+            Integer id = Integer.parseInt(ctx.pathParam("id"));
+            try {
+                Praia praia = PraiaRepository.pegarPraiaPorId(id);
+                ctx.status(200).json(Map.of("praia", praia, "success", true));
+            } catch(Exception e) {
+                ctx.status(500).json(Map.of("success", false));
+                System.out.println("Erro ao buscar praia no banco de dados: " + e.getMessage());
+            }
+        });
+
         // --- ENDPOINTS DOS EVENTOS ---
 
         // Endpoint para listar todos os eventos
@@ -393,7 +406,18 @@ public class Main {
         // Endpoint que busca todas as postagens
         app.get("/api/posts", ctx -> {
             try{
-                List<Postagem> postagens = PostagemRepository.getTodasPostagens();
+                List<Postagem> postagens = PostagemRepository.pegarTodasPostagens();
+                ctx.status(200).json(Map.of("postagens", postagens, "success", true));
+            } catch(Exception e){
+                ctx.status(500).json(Map.of("success",false));
+                System.out.println("Erro ao buscar postagens no banco de dados: " + e.getMessage());
+            }
+        });
+
+        app.get("/api/meus-posts", ctx -> {
+            String token = ctx.header("Authorization");
+            try{
+                List<Postagem> postagens = PostagemRepository.pegarPostagensPorToken(token);
                 ctx.status(200).json(Map.of("postagens", postagens, "success", true));
             } catch(Exception e){
                 ctx.status(500).json(Map.of("success",false));
