@@ -260,7 +260,7 @@ public class EventoRepository {
     public static List<Evento> pegarEventosDoCriador(String token) throws Exception {
         // Pega todos os evento do banco de dados que um usuario criou
         
-        String sql = "SELECT * FROM evento e NATURAL JOIN usuario u WHERE u.cd_token = ?";
+        String sql = "SELECT * FROM evento e JOIN usuario u WHERE e.id_usuario = u.id_usuario AND u.cd_token = ?";
 
         List<Evento> eventos = new ArrayList<>();
         

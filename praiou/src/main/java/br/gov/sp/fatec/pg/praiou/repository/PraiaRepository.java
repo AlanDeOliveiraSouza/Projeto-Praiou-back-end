@@ -37,6 +37,7 @@ public class PraiaRepository {
 
                 praias.add(praia);
             }
+            System.out.println("Praias encontradas com sucesso!");
         } catch(SQLException e) {
             System.out.println("Erro ao buscar praias: " + e.getMessage());
         }
@@ -71,6 +72,7 @@ public class PraiaRepository {
 
                 praias.add(praia);
             }
+            System.out.println("Praias encontradas com sucesso!");
         } catch(SQLException e) {
             System.out.println("Erro ao buscar praias por cidade: " + e.getMessage());
         }
@@ -81,7 +83,7 @@ public class PraiaRepository {
     public static Praia pegarPraiaPorId(Integer id) throws Exception {
         // Coleta uma praia de acordo com seu id no banco de dados
 
-        String sql = "SELECT nm_praia, sg_cidade, im_praia FROM praia WHERE id_praia = ?";
+        String sql = "SELECT nm_praia, sg_cidade, im_praia, vl_latitude, vl_longitude FROM praia WHERE id_praia = ?";
 
         Praia praia = new Praia();
 
@@ -102,8 +104,9 @@ public class PraiaRepository {
                 praia.setLongitude(rs.getDouble("vl_longitude"));
             
             }
+            System.out.println("Praia encontrada com sucesso!");
         } catch(SQLException e) {
-            System.out.println("Erro ao buscar praias por cidade: " + e.getMessage());
+            System.out.println("Erro ao buscar praia por id: " + e.getMessage());
         }
 
         return praia;

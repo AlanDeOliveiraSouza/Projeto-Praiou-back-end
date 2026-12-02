@@ -61,6 +61,7 @@ public class PostagemRepository {
 
                 postagens.add(post);
             }
+            System.out.println("Postagens encontradas com sucesso!");
         } catch (SQLException e) {
             System.out.println("Erro ao buscar postagens: " + e.getMessage());
         }
@@ -69,7 +70,7 @@ public class PostagemRepository {
 
     public static List<Postagem> pegarPostagensPorToken(String token) throws Exception {
         // Coleta todas as postagens do usuário logado
-        String sql = "SELECT * FROM postagem WHERE cd_token = ?";
+        String sql = "SELECT * FROM postagem p JOIN usuario u WHERE p.id_usuario = u.id_usuario AND u.cd_token = ?";
 
         DateTimeFormatter formatador = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
@@ -92,6 +93,7 @@ public class PostagemRepository {
 
                 postagens.add(post);
             }
+            System.out.println("Postagens encontradas com sucesso!");
         } catch (SQLException e) {
             System.out.println("Erro ao buscar postagens: " + e.getMessage());
         }

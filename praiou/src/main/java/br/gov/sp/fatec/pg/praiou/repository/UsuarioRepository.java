@@ -270,7 +270,8 @@ public class UsuarioRepository {
             ResultSet rs = pstmt.executeQuery();
 
             if(rs.next()) {
-		if(BCrypt.checkpw(senhaAntiga, rs.getString("cd_senha"))) {
+		        if(BCrypt.checkpw(senhaAntiga, rs.getString("cd_senha"))) {
+                    System.out.println("Senha antiga verificada!");
                     // Se a senha do banco for igual a senha antiga informada ele aprova a alteração
                     alterarSenha(rs.getString("nm_email_usuario"), novaSenha);
                     resultado = true;

@@ -259,7 +259,7 @@ public class Main {
         });
 
         // Endpoint para coletar praia por id
-        app.get("/api/praias/{id}", ctx -> {
+        app.get("/api/praia/{id}", ctx -> {
             // Busca a praia no banco de dados por id
             Integer id = Integer.parseInt(ctx.pathParam("id"));
             try {
@@ -414,6 +414,7 @@ public class Main {
             }
         });
 
+        // Endpoint que busca todas as postagens do usuário, a partir de seu token
         app.get("/api/meus-posts", ctx -> {
             String token = ctx.header("Authorization");
             try{
