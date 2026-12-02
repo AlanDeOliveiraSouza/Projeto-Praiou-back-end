@@ -23,13 +23,18 @@ import br.gov.sp.fatec.pg.praiou.repository.PraiaRepository;
 import br.gov.sp.fatec.pg.praiou.service.EmailService;
 
 import io.javalin.Javalin;
+import io.javalin.http.UploadedFile;
 import io.javalin.http.staticfiles.Location;
 import java.io.File;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.lang.NumberFormatException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public class Main {
     public static void main(String[] args) throws Exception, NumberFormatException {
@@ -396,6 +401,51 @@ public class Main {
             }
         });
 
+        // Endpoint para criar uma nova postagem (texto obrigatório + imagem opcional)
+        app.post("/api/posts", ctx -> {
+            String token = ctx.header("Authorization");
+            String texto = ctx.formParam("texto");
+            UploadedFile arquivo = ctx.uploadedFile("imagem"); // Opcional
+
+            if (texto == null || texto.isBlank()) {
+                ctx.status(400).json(Map.of("success", false, "error", "O texto da postagem é obrigatório."));
+                return;
+            }
+
+            try {
+                Usuario autor = UsuarioRepository.pegarUsuarioPorToken(token);
+                String caminhoImagem = null;
+
+                // Salva a imagem apenas se o usuário tiver anexado um arquivo
+                if (arquivo != null && arquivo.size() > 0) {
+                    String nomeOriginal = arquivo.filename();
+                    String extensao = nomeOriginal.contains(".") ? nomeOriginal.substring(nomeOriginal.lastIndexOf(".")) : ".jpg";
+                    String novoNome = UUID.randomUUID().toString() + extensao;
+
+                    Path destino = Path.of(diretorioUploads, "posts", novoNome);
+                    Files.createDirectories(destino.getParent());
+
+                    try (InputStream is = arquivo.content()) {
+                        Files.copy(is, destino, StandardCopyOption.REPLACE_EXISTING);
+                    }
+
+                    caminhoImagem = "/uploads/posts/" + novoNome;
+                }
+
+                PostagemRepository.criarPostagem(autor.getId(), texto, caminhoImagem);
+
+                // Uso de HashMap porque Map.of() não aceita valores null quando não há imagem
+                java.util.Map<String, Object> resposta = new java.util.HashMap<>();
+                resposta.put("success", true);
+                resposta.put("texto", texto);
+                resposta.put("imagem", caminhoImagem);
+
+                ctx.status(201).json(resposta);
+            } catch (Exception e) {
+                ctx.status(500).json(Map.of("success", false, "error", "Erro ao criar postagem: " + e.getMessage()));
+                System.out.println("Erro ao criar postagem no banco de dados: " + e.getMessage());
+            }
+        });
 
         // --- ENDPOINTS DAS MENSAGENS ---
 
@@ -589,16 +639,36 @@ public class Main {
             }
         });
 
-        // Endpoint que edita a foto do usuario
+        // Endpoint que recebe o arquivo de imagem e atualiza a foto do usuário
         app.put("/api/perfil/editar-foto", ctx -> {
             String token = ctx.header("Authorization");
-            try{
-                String foto = ctx.bodyAsClass(Atleta.class).getFotoPerfil();
-                AtletaRepository.alterarFotoPerfil(token, foto);
-                ctx.status(204).json(Map.of("success", true));
-            } catch(Exception e){
-                ctx.status(500).json(Map.of("success",false));
-                System.out.println("Erro ao editar foto de perfil do usuário no banco de dados: " + e.getMessage());
+            UploadedFile arquivo = ctx.uploadedFile("foto"); // "foto" deve ser o nome do campo no FormData
+
+            if (arquivo == null) {
+                ctx.status(400).json(Map.of("success", false, "error", "Nenhuma imagem foi enviada."));
+                return;
+            }
+
+            try {
+                // Extrai a extensão original (.jpg, .png, etc.) e gera um nome único
+                String nomeOriginal = arquivo.filename();
+                String extensao = nomeOriginal.contains(".") ? nomeOriginal.substring(nomeOriginal.lastIndexOf(".")) : ".jpg";
+                String novoNome = UUID.randomUUID().toString() + extensao;
+
+                // Salva o arquivo físico dentro da pasta "/uploads"
+                Path destino = Path.of(diretorioUploads, "profile", novoNome);
+                try (InputStream is = arquivo.content()) {
+                    Files.copy(is, destino, StandardCopyOption.REPLACE_EXISTING);
+                }
+
+                // Atualiza o caminho no banco de dados
+                String caminhoSalvo = "/uploads/profile/" + novoNome;
+                AtletaRepository.alterarFotoPerfil(token, caminhoSalvo);
+
+                ctx.status(200).json(Map.of("success", true,"fotoPerfil", caminhoSalvo));
+            } catch (Exception e) {
+                ctx.status(500).json(Map.of("success", false, "error", "Erro ao salvar imagem: " + e.getMessage()));
+                System.out.println("Erro ao editar foto de perfil: " + e.getMessage());
             }
         });
 

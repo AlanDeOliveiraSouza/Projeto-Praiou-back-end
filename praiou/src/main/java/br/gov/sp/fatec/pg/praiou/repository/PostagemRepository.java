@@ -15,6 +15,29 @@ import br.gov.sp.fatec.pg.praiou.model.Postagem;
 
 public class PostagemRepository {
 
+    public static void criarPostagem(int idUsuario, String texto, String imagem) throws Exception {
+        String sql = "INSERT INTO postagem (id_usuario, ds_postagem, im_postagem) VALUES (?, ?, ?);";
+
+        try (Connection conexao = MySQLConnection.conectar();
+            PreparedStatement pstmt = conexao.prepareStatement(sql)) {
+
+            pstmt.setInt(1, idUsuario);
+            pstmt.setString(2, texto);
+
+            if (imagem != null && !imagem.isBlank()) {
+                pstmt.setString(3, imagem);
+            } else {
+                pstmt.setNull(3, 0);
+            }
+
+            pstmt.executeUpdate();
+            System.out.println("Postagem criada com sucesso!");
+        } catch (SQLException e) {
+            System.out.println("Erro ao criar postagem: " + e.getMessage());
+            throw e;
+        }
+    }
+
     public static List<Postagem> getTodasPostagens() throws Exception {
         // Coleta todos os usuários do banco de dados
         String sql = "SELECT * FROM postagem";
