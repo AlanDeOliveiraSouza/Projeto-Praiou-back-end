@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -18,11 +19,13 @@ public class EventoRepository {
 
     //Cria evento
     public static void criarEvento(Evento evento) throws Exception{
-            String sql =    "INSERT INTO evento (id_usuario, nm_evento, nm_tipo_evento, nm_nivel_habilidade, id_praia, ds_evento, dt_evento, hr_evento, nm_endereco, qt_limite_participantes)" +
-                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
+        String sql = "INSERT INTO evento (id_usuario, nm_evento, nm_tipo_evento, nm_nivel_habilidade, id_praia, ds_evento, dt_evento, hr_evento, nm_endereco, qt_limite_participantes)" +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
+
+        Integer idEvento = null;
 
         try (Connection conexao = MySQLConnection.conectar(); 
-             PreparedStatement pstmt = conexao.prepareStatement(sql)) {
+             PreparedStatement pstmt = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             
             pstmt.setInt(1, evento.getIdUsuario());
             pstmt.setString(2, evento.getNome());
@@ -52,22 +55,51 @@ public class EventoRepository {
 
             pstmt.executeUpdate();
             System.out.println("Evento criado!");
+
+            try (ResultSet chavesGeradas = pstmt.getGeneratedKeys()) {
+                if (chavesGeradas.next()) {
+                    idEvento = chavesGeradas.getInt(1); // Retorna o id_evento gerado
+                } else {
+                    throw new SQLException("Falha ao cadastrar evento, nenhum ID obtido.");
+                }
+            }
         } catch (SQLException e) {
-            e.printStackTrace();
             System.out.println("Erro ao criar evento: " + e.getMessage());
+        }
+
+        sql = "INSERT INTO usuario_evento (id_usuario, id_evento) VALUES(?, ?);";
+
+        try (Connection conexao = MySQLConnection.conectar(); 
+             PreparedStatement pstmt = conexao.prepareStatement(sql)) {
+            
+            pstmt.setInt(1, evento.getIdUsuario());
+            pstmt.setInt(2, idEvento);
+
+            pstmt.executeUpdate();
+            System.out.println("Usuário criador do evento cadastrado!");
+        } catch (SQLException e) {
+            System.out.println("Erro ao cadastrar usuário criador no evento: " + e.getMessage());
         }
     }
 
     //Deleta um evento a partir de um id
-    public static void deletarEvento(int id) throws Exception {
-        String sql = "DELETE FROM evento WHERE id_evento = ?";
+    public static Boolean deletarEvento(Integer id, String token) throws Exception {
+        String sql = "DELETE e FROM evento e JOIN usuario u ON (e.id_usuario = u.id_usuario) WHERE e.id_evento = ? AND u.cd_token = ?";
         try (Connection conexao = MySQLConnection.conectar(); 
             PreparedStatement pstmt = conexao.prepareStatement(sql)) {
             pstmt.setInt(1, id);
-            pstmt.execute();
-            System.out.println("Evento deletado");
+            pstmt.setString(2, token);
+            Integer linhasAfetadas = pstmt.executeUpdate();
+            if(linhasAfetadas > 0) {
+                System.out.println("Evento deletado");
+                return true;
+            } else {
+                System.out.println("Erro ao deletar evento");
+                return false;
+            }
         } catch (SQLException e){
             System.out.println("Erro ao deletar evento: " + e.getMessage());
+            return false;
         }
     }
 
@@ -327,8 +359,34 @@ public class EventoRepository {
         return eventos;
     }
 
-    public static void inscreverUsuarioEvento(int id, String token) throws Exception{
-        String sql = "INSERT INTO usuario_evento(id_evento, id_usuario) VALUES(?, (SELECT id_usuario FROM usuario WHERE cd_token = ?))";
+    public static void inscreverUsuarioEvento(Integer id, String token) throws Exception {
+        // Inscreve um usuário em um evento
+
+        // Primeiro, é necesário criar verificação de quantidade de participantes do evento
+        String sql = "SELECT COUNT(ue.id_usuario) AS qtde, " +
+                            "e.qt_participantes, " +
+                            "(COUNT(ue.id_usuario) >= e.qt_participantes) AS lotado " +
+                            "FROM usuario_evento ue " +
+                            "JOIN evento e ON ue.id_evento = e.id_evento " +
+                            "WHERE ue.id_evento = ?;";
+
+        try(Connection conexao = MySQLConnection.conectar(); PreparedStatement pstmt = conexao.prepareStatement(sql);) {
+            pstmt.setInt(1, id);
+            ResultSet rs = pstmt.executeQuery();
+            if(rs.next()) {
+                if(rs.getBoolean("lotado")) {
+                    System.out.println("Evento lotado!");
+                    return;
+                } else {
+                    System.out.println("Há vagas disponíveis no evento!");
+                }
+            }
+        } catch(SQLException e) {
+            System.out.println("Erro ao verificar vagas no evento: " + e.getMessage());
+        }
+
+        // Depois, o usuário pode ser cadastrado
+        sql = "INSERT INTO usuario_evento(id_evento, id_usuario) VALUES(?, (SELECT id_usuario FROM usuario WHERE cd_token = ?))";
         try(Connection conexao = MySQLConnection.conectar(); PreparedStatement pstmt = conexao.prepareStatement(sql);) {
             pstmt.setInt(1, id);
             pstmt.setString(2, token);

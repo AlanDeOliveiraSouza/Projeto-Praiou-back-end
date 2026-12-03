@@ -298,10 +298,14 @@ public class Main {
 
         // Endpoint para deletar evento
         app.delete("/api/eventos/{id}", ctx ->{
-            Integer id = Integer.parseInt(ctx.pathParam("id"));
-            EventoRepository.deletarEvento(id);
+            String token = ctx.header("Authorization"); // Usa o token para garantir que o evento pertence ao usuário que vai excluí-lo
             try {
-                ctx.status(204).json(Map.of("id", id, "success", true));
+                Integer id = Integer.parseInt(ctx.pathParam("id"));
+                if(EventoRepository.deletarEvento(id, token)) {
+                    ctx.status(204).json(Map.of("id", id, "success", true));
+                } else {
+                    ctx.status(500).json(Map.of("success", false));
+                }
             } catch (Exception e){
                 ctx.status(500).json(Map.of("success", false));
             }
@@ -328,9 +332,6 @@ public class Main {
             try {
                 String busca = ctx.pathParam("busca");
                 List<Evento> eventos = EventoRepository.pegarEventosPorNome(busca);
-                // for (Evento e : eventos) {
-                //     System.out.println(e.getNome());
-                // }
                 ctx.status(200).json(Map.of("eventos", eventos, "success", true));
             } catch(Exception e) {
                 ctx.status(500).json(Map.of("success", false));
@@ -389,7 +390,6 @@ public class Main {
                 Integer id = Integer.parseInt(ctx.pathParam("id")); //id do evento inscrito
                 String token = ctx.header("Authorization");         //para ver quem é o usuario
                 EventoRepository.inscreverUsuarioEvento(id, token);
-                //System.out.println(evento.getNome());
                 ctx.status(200).json(Map.of("success", true));
             } catch(NumberFormatException e) {
                 ctx.status(400).json(Map.of("success", false));
